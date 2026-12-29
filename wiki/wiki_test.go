@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/work-bot/bot"
-	"github.com/bot-loop/work-bot/card"
+	"github.com/ai-workkit/work-bot/bot"
+	"github.com/ai-workkit/work-bot/card"
 )
 
 // fake는 가짜 검색기의 응답, call은 받은 인자와 환경 변수다. 둘 다 작업 디렉터리의 파일이다.

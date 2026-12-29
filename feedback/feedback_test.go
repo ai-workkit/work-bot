@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/route"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/route"
 )
 
 var at = time.Date(2026, 12, 21, 0, 10, 0, 0, time.UTC)

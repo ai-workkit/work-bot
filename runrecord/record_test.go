@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/bot-record/record"
+	"github.com/ai-workkit/bot-record/record"
 
-	"github.com/bot-loop/work-bot/bot"
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/route"
+	"github.com/ai-workkit/work-bot/bot"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/route"
 )
 
 func validRun() Run {

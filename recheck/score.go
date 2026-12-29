@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bot-loop/work-bot/feedback"
-	"github.com/bot-loop/work-bot/slackevent"
+	"github.com/ai-workkit/work-bot/feedback"
+	"github.com/ai-workkit/work-bot/slackevent"
 )
 
 // Post는 게시기가 실행의 답을 올린 자리다.

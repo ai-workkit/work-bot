@@ -12,9 +12,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/bot-loop/work-bot/feedback"
-	"github.com/bot-loop/work-bot/recheck"
-	"github.com/bot-loop/work-bot/report"
+	"github.com/ai-workkit/work-bot/feedback"
+	"github.com/ai-workkit/work-bot/recheck"
+	"github.com/ai-workkit/work-bot/report"
 )
 
 // parseFlags는 인자를 읽고 required의 이름에 값이 있는지 본다.

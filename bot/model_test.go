@@ -8,9 +8,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/model"
-	"github.com/bot-loop/work-bot/route"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/model"
+	"github.com/ai-workkit/work-bot/route"
 )
 
 var testRef = model.Ref{Provider: "example-provider", Name: "example-small-model"}

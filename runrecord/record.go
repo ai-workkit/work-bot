@@ -8,10 +8,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/bot-loop/bot-record/record"
+	"github.com/ai-workkit/bot-record/record"
 
-	"github.com/bot-loop/work-bot/bot"
-	"github.com/bot-loop/work-bot/model"
+	"github.com/ai-workkit/work-bot/bot"
+	"github.com/ai-workkit/work-bot/model"
 )
 
 // BotID는 이 봇의 bot.id다.
@@ -23,8 +23,8 @@ const (
 	Refusal = "bot.work_bot.refusal" // 모델을 부르지 않은 이유
 )
 
-// bot-record v0.1.1에는 상수가 없는 속성이다.
-const configHash = "bot.config_hash"
+// 분류 설정의 해시 속성이다.
+const configHash = record.ConfigHash
 
 // CardKind는 답 카드 종류다. 게시할 카드가 없는 실행은 none이다.
 const CardKind = "bot.work_bot.card_kind"

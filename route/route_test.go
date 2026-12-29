@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/work-bot/slackevent"
+	"github.com/ai-workkit/work-bot/slackevent"
 )
 
 const (
@@ -62,7 +62,7 @@ func TestDefaultRules(t *testing.T) {
 		text string
 		want Decision
 	}{
-		{"bot-loop/work-bot#5의 상태", lookup("issue-ref", issue("bot-loop/work-bot", "5"))},
+		{"ai-workkit/work-bot#5의 상태", lookup("issue-ref", issue("ai-workkit/work-bot", "5"))},
 		{"이슈:a/b#12번 봐줘", lookup("issue-ref", issue("a/b", "12"))},
 		{"a/b#1 a/b#1", lookup("issue-ref", issue("a/b", "1"))},
 		{"a/b#1 a/b#2", ask("issue-ref", askOne)},

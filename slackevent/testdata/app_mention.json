@@ -8,7 +8,7 @@
   "event": {
     "type": "app_mention",
     "user": "U00000001",
-    "text": "<@U00000000> bot-loop/work-bot#5의 상태",
+    "text": "<@U00000000> ai-workkit/work-bot#5의 상태",
     "ts": "1700000000.000100",
     "channel": "C00000001",
     "event_ts": "1700000000.000100"

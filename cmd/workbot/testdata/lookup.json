@@ -2,10 +2,10 @@
   "issue_lookup": {
     "draft": {
       "evidence": [
-        {"id": "issue:bot-loop/work-bot#5", "label": "bot-loop/work-bot#5", "url": "https://github.com/bot-loop/work-bot/issues/5"}
+        {"id": "issue:ai-workkit/work-bot#5", "label": "ai-workkit/work-bot#5", "url": "https://github.com/ai-workkit/work-bot/issues/5"}
       ],
       "verified": [
-        {"text": "합성 조회 결과: 이슈가 열려 있음", "evidence_ids": ["issue:bot-loop/work-bot#5"]}
+        {"text": "합성 조회 결과: 이슈가 열려 있음", "evidence_ids": ["issue:ai-workkit/work-bot#5"]}
       ],
       "unverified": ["연결된 PR의 배포 여부"]
     }

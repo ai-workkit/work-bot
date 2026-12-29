@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/work-bot/bot"
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/model"
+	"github.com/ai-workkit/work-bot/bot"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/model"
 )
 
 type runnerFunc func(context.Context, Job) (Result, error)

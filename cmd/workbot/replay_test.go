@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/bot-record/record"
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/runrecord"
+	"github.com/ai-workkit/bot-record/record"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/runrecord"
 )
 
 // replayArgs는 기본 인자에 바꿀 값을 덮어쓴다. 값이 빈 문자열이면 그 인자를 뺀다.

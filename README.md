@@ -6,7 +6,7 @@
 - 현황판: 이벤트 기록에서 사실을 뽑아 평일 아침 게시한다
 - 봇은 변경 권한이 없다. 카드 버튼의 변경은 `bot-approval`이 승인하고 `bot-guard`가 실행한다
 
-`bot-record` 6단계(메신저 업무 봇)와 8단계(현황판)를 구현한다. 설계 원본은 `bot-loop/bot-record`의 `areas/06-messenger/README.md`, `areas/08-status-board/README.md`.
+`bot-record` 6단계(메신저 업무 봇)와 8단계(현황판)를 구현한다. 설계 원본은 `ai-workkit/bot-record`의 `areas/06-messenger/README.md`, `areas/08-status-board/README.md`.
 
 ## 하는 일
 
@@ -20,7 +20,7 @@
 - `runrecord/`는 실행 한 번을 `record.Span`으로 만든다(아래 「실행 기록」)
 - 분기는 규칙 → 소형 분류 모델 → 지식 모델·코딩 에이전트 순서로 한다. 신뢰도가 임계값 미만이면 되묻는다
 - 도구는 읽기 전용만 등록한다
-- 답 카드는 확인한 것 / 못 한 것 / 근거 3부분으로 구성한다. 허용 밖 링크·이미지·다른 방 참조 검사는 `bot-runtime` 게시기(bot-loop/bot-runtime#28)가 한다
+- 답 카드는 확인한 것 / 못 한 것 / 근거 3부분으로 구성한다. 허용 밖 링크·이미지·다른 방 참조 검사는 `bot-runtime` 게시기(ai-workkit/bot-runtime#28)가 한다
 - 끼어들기는 사람이 동의한 방 하나에서만 켜고, 방 단위로 모든 봇의 발언을 합산해 상한을 둔다
 - 봇끼리의 반론 스레드는 봇당 발언 상한과 진동 감지로 중단하고, 결론 대신 비교표와 남은 쟁점을 남긴다
 - 평일 아침 앞 평일의 답과 끼어들기 목록을 방마다 한 번 만들고, 사람이 누른 버튼과 반응을 Score로 바꾼다. 분류 모델이 고른 분기와 확신은 목록에 적지 않고 누른 사람도 남기지 않는다
@@ -43,14 +43,14 @@
 | `slackevent/` | `app_mention` 이벤트 읽기 | 있음 |
 | `route/` | 답한 스레드 무시와 규칙 분기, 분류 설정과 문턱 | 있음 |
 | `model/` | 모델 신원, 호출 기록, 데이터 범위 검사 | 있음 |
-| `classify/` | 분류 요청 구성과 응답 검사. 제공자 연결은 bot-loop/bot-runtime#25 | 있음 |
+| `classify/` | 분류 요청 구성과 응답 검사. 제공자 연결은 ai-workkit/bot-runtime#25 | 있음 |
 | `feedback/` | 실행 기록 읽기, 판정(Score) 저장, 비율 계산 | 있음 |
-| `recheck/` | 재채점 목록 구성, 버튼·반응 본문의 Score 변환. 게시는 bot-loop/bot-runtime#28 | 있음 |
+| `recheck/` | 재채점 목록 구성, 버튼·반응 본문의 Score 변환. 게시는 ai-workkit/bot-runtime#28 | 있음 |
 | `report/` | 주간 집계와 보고 글 | 있음 |
 | `wiki/` | llm-wiki 검색을 답 카드 초안으로 바꿈 | 있음 |
-| `agent/` | 코드 질문 위임과 답 검사. 샌드박스 실행은 bot-loop/bot-runtime#27 | 있음 |
+| `agent/` | 코드 질문 위임과 답 검사. 샌드박스 실행은 ai-workkit/bot-runtime#27 | 있음 |
 | `tools/` | 읽기 전용 도구 등록부 | `bot-runtime`으로 옮김 |
-| `card/` | 답 카드 구성. 출력 검사는 `bot-runtime` 게시기(bot-loop/bot-runtime#28) | 있음 |
+| `card/` | 답 카드 구성. 출력 검사는 `bot-runtime` 게시기(ai-workkit/bot-runtime#28) | 있음 |
 | `bot/` | 메시지 하나의 분기, 조회, 답 카드 구성 | 있음 |
 | `runrecord/` | 실행 1회의 `record.Span` 생성과 JSON Lines 저장 | 있음 |
 | `limits/` | 방 단위 상한, 반론 스레드 상한, 진동 감지 | `bot-runtime`으로 옮김 |
@@ -147,7 +147,7 @@ go run ./cmd/workbot report --runs feedback/testdata/runs.jsonl --scores report/
 지식 질문과 코드 질문은 다음과 같이 재현한다. 위키 검색은 `python3`(`--python`, 기본 `/usr/bin/python3`)를 실행하고 모델은 부르지 않는다.
 
 ```sh
-git clone https://github.com/bot-loop/llm-wiki.git out/llm-wiki
+git clone https://github.com/ai-workkit/llm-wiki.git out/llm-wiki
 go run ./cmd/workbot replay --event cmd/workbot/testdata/event_wiki.json \
   --thread cmd/workbot/testdata/thread_open.json --wiki "$PWD/out/llm-wiki" \
   --wiki-rev "$(git -C out/llm-wiki rev-parse HEAD)" --bot-version 0.2.0 --data-scope internal --out out
@@ -190,9 +190,9 @@ go test -race ./...
 - `slackevent/`, `route/`: 합성 이벤트와 가짜 `ThreadReader`로 `go test -race ./...` 확인
 - `card/`: 합성 입력과 `card/testdata`의 카드 JSON 스냅샷으로 `go test -race ./...` 확인
 - `bot/`, `runrecord/`, `cmd/workbot/`: 가짜 조회와 합성 입력 파일로 `go test -race ./...`, `workbot replay` 실행 확인
-- 못 함: 관문 → 워커 → 게시기로 이어지는 실행(bot-loop/bot-runtime#37), 실제 이슈·위키 조회 결과로 만든 카드
-- 못 함: 실제 실행의 기록 대사. bot-runtime의 `bots/work-bot/bot.yaml`은 등록했고 `enabled: false`라 아직 실행이 없음. bot-loop/bot-runtime#37이 처리기를 연결한 뒤 확인
-- 못 함: Slack 화면에 보이는 모양과 3000자를 세는 단위. 실제 게시는 bot-loop/bot-runtime#28, bot-loop/bot-runtime#37에서 확인
+- 못 함: 관문 → 워커 → 게시기로 이어지는 실행(ai-workkit/bot-runtime#37), 실제 이슈·위키 조회 결과로 만든 카드
+- 못 함: 실제 실행의 기록 대사. bot-runtime의 `bots/work-bot/bot.yaml`은 등록했고 `enabled: false`라 아직 실행이 없음. ai-workkit/bot-runtime#37이 처리기를 연결한 뒤 확인
+- 못 함: Slack 화면에 보이는 모양과 3000자를 세는 단위. 실제 게시는 ai-workkit/bot-runtime#28, ai-workkit/bot-runtime#37에서 확인
 - 못 함: 근거가 문장 내용을 뒷받침하는지. 근거가 있는지만 봄
 - 못 함: 실제 스레드 조회(`conversations.replies`). `ThreadReader`는 테스트용 가짜 구현만 있음
 - 못 함: 확인한 직후부터 게시 전까지 달린 답은 거르지 못함
@@ -202,13 +202,13 @@ go test -race ./...
 - `report/`: 합성 실행 기록과 합성 판정을 고정 보고와 바이트 단위로 비교하는 `go test -race ./...`, `workbot report` 실행 확인
 - 못 함: 실제 한 주의 보고. 실제 방의 실행과 판정이 있어야 함(이슈 #14)
 - 못 함: 사람이 눈에 띄는 답만 판정해서 생기는 치우침. 보고는 판정 수를 함께 적을 뿐 보정하지 않음
-- 못 함: 실제 방에 목록을 게시하고 버튼과 반응을 받는 것(bot-loop/bot-runtime#28, bot-loop/bot-runtime#33). Slack 화면에 보이는 모양과 피부색이 붙은 반응 이름의 실제 형식
+- 못 함: 실제 방에 목록을 게시하고 버튼과 반응을 받는 것(ai-workkit/bot-runtime#28, ai-workkit/bot-runtime#33). Slack 화면에 보이는 모양과 피부색이 붙은 반응 이름의 실제 형식
 - 못 함: 사람들이 도움됨과 채택을 구분해서 누르는지. 누르지 않으면 표본이 없음
-- 못 함: 실제 분류 모델의 응답, 지연, 비용. 제공자와 모델은 bot-loop/bot-runtime#25 뒤에 사람이 정함
+- 못 함: 실제 분류 모델의 응답, 지연, 비용. 제공자와 모델은 ai-workkit/bot-runtime#25 뒤에 사람이 정함
 - 못 함: 모델이 적은 확신이 실제 정답률과 맞는지. 문턱 0.8은 측정값이 아님
 - 못 함: 분류 응답의 `evidence`가 글에 실제로 있는 말인지. 확인하지 않음
 - 못 함: 워커 프로세스에 모델 키 말고 다른 토큰이 없는지. bot-runtime과 bot-deploy의 설정에 달림
 - `wiki/`, `agent/`: 가짜 검색기와 가짜 실행기로 `go test -race ./...`, llm-wiki 5f191d5를 받은 `workbot replay --wiki`, `workbot replay --agent` 실행 확인
-- 못 함: 실제 샌드박스와 도구 프록시를 거친 에이전트 실행(bot-loop/bot-runtime#27)
+- 못 함: 실제 샌드박스와 도구 프록시를 거친 에이전트 실행(ai-workkit/bot-runtime#27)
 - 못 함: 위키 검색 결과가 질문과 관련 있는지. 낱말 하나만 맞아도 결과가 나옴
 - 폴더 표의 `계획` 항목은 코드가 없어 검증을 돌리지 못함

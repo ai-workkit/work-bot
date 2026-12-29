@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/feedback"
-	"github.com/bot-loop/work-bot/recheck"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/feedback"
+	"github.com/ai-workkit/work-bot/recheck"
 )
 
 // Week는 ISO 8601 주 [From, To)다. 월요일 0시(KST)에 시작한다.

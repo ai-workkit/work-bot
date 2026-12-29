@@ -6,10 +6,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/bot-loop/work-bot/agent"
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/classify"
-	"github.com/bot-loop/work-bot/model"
+	"github.com/ai-workkit/work-bot/agent"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/classify"
+	"github.com/ai-workkit/work-bot/model"
 )
 
 // fixedCompleter는 분류 응답 파일이다. 모델을 부르지 않고 적힌 값을 돌려준다.

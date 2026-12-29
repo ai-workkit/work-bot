@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/bot-record/record"
+	"github.com/ai-workkit/bot-record/record"
 
-	"github.com/bot-loop/work-bot/bot"
-	"github.com/bot-loop/work-bot/model"
-	"github.com/bot-loop/work-bot/route"
+	"github.com/ai-workkit/work-bot/bot"
+	"github.com/ai-workkit/work-bot/model"
+	"github.com/ai-workkit/work-bot/route"
 )
 
 var callStart = time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC)

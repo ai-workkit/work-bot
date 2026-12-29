@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/work-bot/model"
-	"github.com/bot-loop/work-bot/route"
+	"github.com/ai-workkit/work-bot/model"
+	"github.com/ai-workkit/work-bot/route"
 )
 
 type fake struct {

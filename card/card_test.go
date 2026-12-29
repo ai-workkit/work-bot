@@ -16,7 +16,7 @@ import (
 
 var update = flag.Bool("update", false, "card/testdata의 카드 JSON 스냅샷을 다시 씀")
 
-var issue = Evidence{ID: "issue:5", Label: "bot-loop/work-bot#5", URL: "https://github.com/bot-loop/work-bot/issues/5"}
+var issue = Evidence{ID: "issue:5", Label: "ai-workkit/work-bot#5", URL: "https://github.com/ai-workkit/work-bot/issues/5"}
 
 func build(t *testing.T, d Draft) Card {
 	t.Helper()
