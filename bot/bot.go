@@ -6,10 +6,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/model"
-	"github.com/bot-loop/work-bot/route"
-	"github.com/bot-loop/work-bot/slackevent"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/model"
+	"github.com/ai-workkit/work-bot/route"
+	"github.com/ai-workkit/work-bot/slackevent"
 )
 
 // ErrNotFound는 조회는 됐지만 결과가 없다는 뜻이다.

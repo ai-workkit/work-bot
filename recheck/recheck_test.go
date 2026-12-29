@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/feedback"
-	"github.com/bot-loop/work-bot/route"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/feedback"
+	"github.com/ai-workkit/work-bot/route"
 )
 
 var update = flag.Bool("update", false, "recheck/testdata의 목록 스냅샷을 다시 씀")

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/bot-loop/work-bot/slackevent"
+	"github.com/ai-workkit/work-bot/slackevent"
 )
 
 // CodeAgent는 분류 모델만 고르는 분기다. 규칙 파일에는 적을 수 없다.

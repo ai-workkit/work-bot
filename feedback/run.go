@@ -10,11 +10,11 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/bot-loop/bot-record/record"
+	"github.com/ai-workkit/bot-record/record"
 
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/route"
-	"github.com/bot-loop/work-bot/runrecord"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/route"
+	"github.com/ai-workkit/work-bot/runrecord"
 )
 
 // Run은 판정을 붙일 실행 하나다.

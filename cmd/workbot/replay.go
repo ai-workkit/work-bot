@@ -11,21 +11,21 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/bot-loop/work-bot/bot"
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/classify"
-	"github.com/bot-loop/work-bot/model"
-	"github.com/bot-loop/work-bot/route"
-	"github.com/bot-loop/work-bot/runrecord"
-	"github.com/bot-loop/work-bot/slackevent"
-	"github.com/bot-loop/work-bot/wiki"
+	"github.com/ai-workkit/work-bot/bot"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/classify"
+	"github.com/ai-workkit/work-bot/model"
+	"github.com/ai-workkit/work-bot/route"
+	"github.com/ai-workkit/work-bot/runrecord"
+	"github.com/ai-workkit/work-bot/slackevent"
+	"github.com/ai-workkit/work-bot/wiki"
 )
 
 // app_mention만 받으므로 실행은 모두 사람이 부른 것이다.
 const trigger = "human"
 
 // --wiki 체크아웃의 저장소. 근거 링크에 쓴다.
-const wikiRepo = "bot-loop/llm-wiki"
+const wikiRepo = "ai-workkit/llm-wiki"
 
 // 테스트가 기록하는 시점의 파일 상태를 보려고 바꿔 끼운다.
 var appendSpan = runrecord.Append

@@ -11,8 +11,8 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/route"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/route"
 )
 
 // Score 이름이다. RouteLabel의 값은 분기 이름이고 나머지는 true나 false다.

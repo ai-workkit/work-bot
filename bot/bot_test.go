@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/route"
-	"github.com/bot-loop/work-bot/slackevent"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/route"
+	"github.com/ai-workkit/work-bot/slackevent"
 )
 
 type threadFunc func(context.Context) ([]slackevent.Message, error)

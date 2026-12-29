@@ -11,7 +11,7 @@ func TestParse(t *testing.T) {
 	cases := map[string]Event{
 		"testdata/app_mention.json": {
 			ID: "Ev00000001", Channel: "C00000001", User: "U00000001",
-			Text: "bot-loop/work-bot#5의 상태",
+			Text: "ai-workkit/work-bot#5의 상태",
 			TS:   "1700000000.000100", ThreadTS: "1700000000.000100",
 		},
 		"testdata/app_mention_in_thread.json": {

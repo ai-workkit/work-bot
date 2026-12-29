@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bot-loop/work-bot/model"
-	"github.com/bot-loop/work-bot/route"
+	"github.com/ai-workkit/work-bot/model"
+	"github.com/ai-workkit/work-bot/route"
 )
 
 // Request는 모델에 보내는 값 전부다. 방, 사람, 이벤트 id는 넣을 자리가 없다.

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/work-bot/recheck"
+	"github.com/ai-workkit/work-bot/recheck"
 )
 
 func TestReplayModels(t *testing.T) {

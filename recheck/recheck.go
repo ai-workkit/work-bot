@@ -14,9 +14,9 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/bot-loop/work-bot/card"
-	"github.com/bot-loop/work-bot/feedback"
-	"github.com/bot-loop/work-bot/route"
+	"github.com/ai-workkit/work-bot/card"
+	"github.com/ai-workkit/work-bot/feedback"
+	"github.com/ai-workkit/work-bot/route"
 )
 
 // KST는 하루와 평일의 경계다. 고정 시차라 실행 이미지에 시간대 자료가 없어도 된다.

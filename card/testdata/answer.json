@@ -43,7 +43,7 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "[1] <https://github.com/bot-loop/work-bot/issues/5|bot-loop/work-bot#5>",
+        "text": "[1] <https://github.com/ai-workkit/work-bot/issues/5|ai-workkit/work-bot#5>",
         "verbatim": true
       }
     }
