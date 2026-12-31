@@ -61,6 +61,7 @@ func statusCollect(ctx context.Context, args []string, stdout, stderr io.Writer)
 
 	var base, tokenPath, teams, out string
 	var timeout time.Duration
+	var failurePage bool
 	flags := flag.NewFlagSet("status-collect", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.StringVar(&base, "ontology", "", "온톨로지 API의 주소")
@@ -68,6 +69,7 @@ func statusCollect(ctx context.Context, args []string, stdout, stderr io.Writer)
 	flags.StringVar(&teams, "teams", "", "팀의 slug. 쉼표로 여럿")
 	flags.StringVar(&out, "out", "out", "수집 파일을 쓸 폴더")
 	flags.DurationVar(&timeout, "timeout", 5*time.Minute, "모든 질의의 기한")
+	flags.BoolVar(&failurePage, "failure-page", false, "수집하지 못하면 게시할 실패 알림을 --out에 쓴다")
 	if err := parseFlags(flags, args, "ontology", "token-file", "teams", "out"); err != nil {
 		return fail(exitUsage, err)
 	}
@@ -84,12 +86,16 @@ func statusCollect(ctx context.Context, args []string, stdout, stderr io.Writer)
 	defer cancel()
 	now := time.Now().Truncate(time.Second)
 	data, failures, err := collector.Collect(ctx, now)
-	if err != nil {
-		return fail(exitHandle, fmt.Errorf("수집 중단: %w", err))
-	}
 	if len(failures) > 0 {
 		printFailures(stderr, failures)
-		return fail(exitHandle, fmt.Errorf("수집 중단: %w", status.ErrCollection))
+		err = status.ErrCollection
+	}
+	if err != nil {
+		code := fail(exitHandle, fmt.Errorf("수집 중단: %w", err))
+		if failurePage {
+			return saveOutage(out, status.NewOutage(now, failures, err), code, fail)
+		}
+		return code
 	}
 	path := filepath.Join(out, "answers-"+now.In(recheck.KST).Format("2006-01-02T150405")+".json")
 	if err := createFile(path, data); err != nil {
@@ -99,24 +105,34 @@ func statusCollect(ctx context.Context, args []string, stdout, stderr io.Writer)
 	return exitOK
 }
 
+// saveOutage는 실패 알림을 쓰고 code를 돌려준다. 쓰지 못하면 exitRecord다.
+func saveOutage(out string, o status.Outage, code int, fail func(int, error) int) int {
+	if err := writeOutage(out, o); err != nil {
+		return fail(exitRecord, fmt.Errorf("실패 알림 저장: %w", err))
+	}
+	return code
+}
+
 func printFailures(w io.Writer, failures []status.Failure) {
 	for _, f := range failures {
 		_, _ = fmt.Fprintln(w, "수집 실패:", f.Query, f.Code)
 	}
 }
 
-// statusBoard는 현황판 HTML 파일을 만든다. 게시는 하지 않는다.
+// statusBoard는 현황판이나 실패 알림의 HTML 파일을 만든다. 게시는 하지 않는다.
 func statusBoard(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fail := failTo(stderr)
 
 	var answersPath, summariesPath, out string
 	var scope model.Scope
+	var failurePage bool
 	flags := flag.NewFlagSet("status", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.StringVar(&answersPath, "answers", "", "온톨로지 질의 응답을 모은 수집 파일")
 	flags.StringVar(&scope.DataScope, "data-scope", "", "데이터 범위. internal이나 customer")
 	flags.StringVar(&summariesPath, "summarizer", "", "팀마다 고정 요약 응답을 적은 JSON 파일")
 	flags.StringVar(&out, "out", "out", "HTML을 쓸 폴더")
+	flags.BoolVar(&failurePage, "failure-page", false, "쓰지 못한 응답이 있으면 게시할 실패 알림을 --out에 쓴다")
 	if err := parseFlags(flags, args, "answers", "data-scope", "out"); err != nil {
 		return fail(exitUsage, err)
 	}
@@ -137,7 +153,11 @@ func statusBoard(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	}
 	if failures := snapshot.Collection.Failures; len(failures) > 0 {
 		printFailures(stderr, failures)
-		return fail(exitHandle, fmt.Errorf("게시 중단: %w", status.ErrCollection))
+		code := fail(exitHandle, fmt.Errorf("게시 중단: %w", status.ErrCollection))
+		if failurePage {
+			return saveOutage(out, status.NewOutage(snapshot.AsOf, failures, nil), code, fail)
+		}
+		return code
 	}
 
 	board := status.Board{AsOf: snapshot.AsOf, Collection: snapshot.Collection}
@@ -159,10 +179,13 @@ func statusBoard(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	if err != nil {
 		return fail(exitHandle, err)
 	}
-	day := snapshot.AsOf.In(recheck.KST).Format(time.DateOnly)
-	if err := createFile(filepath.Join(out, "status-"+day+".html"), data); err != nil {
+	if err := createFile(boardPath(out, snapshot.AsOf), data); err != nil {
 		return fail(exitRecord, fmt.Errorf("현황판 저장: %w", err))
 	}
+	if err := removeOutage(out, snapshot.AsOf); err != nil {
+		return fail(exitRecord, fmt.Errorf("실패 알림 지우기: %w", err))
+	}
+	day := snapshot.AsOf.In(recheck.KST).Format(time.DateOnly)
 	_, _ = fmt.Fprintf(stdout, "%s 이슈 %d건, 버린 행 %d건, 지운 문장 %d건\n", day, issues, board.Dropped(), removed)
 	return exitOK
 }

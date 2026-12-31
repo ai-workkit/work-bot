@@ -14,8 +14,8 @@ const usage = `사용법:
   workbot recheck --runs 파일 --room 방 --date 날짜 [--links 파일] [--out 폴더]
   workbot score --runs 파일 --scores 파일 --event 파일 [--posts 파일 --bot-user 사용자id]
   workbot report --runs 파일 --scores 파일 --week 주 [--as-of 시각] [--out 폴더]
-  workbot status-collect --ontology 주소 --token-file 파일 --teams slug[,slug] [--out 폴더] [--timeout 5m]
-  workbot status --answers 파일 --data-scope 범위 [--summarizer 파일] [--out 폴더]
+  workbot status-collect --ontology 주소 --token-file 파일 --teams slug[,slug] [--out 폴더] [--timeout 5m] [--failure-page]
+  workbot status --answers 파일 --data-scope 범위 [--summarizer 파일] [--out 폴더] [--failure-page]
   workbot status-eval --answers 파일 --labels 파일`
 
 // 종료 코드.

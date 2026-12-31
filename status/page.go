@@ -41,9 +41,12 @@ var pageHTML string
 
 var reasonLabels = map[Reason]string{Blocked: "막힘", DueSoon: "마감 임박", Unassigned: "담당 비어 있음"}
 
-var page = template.Must(template.New("page").Funcs(template.FuncMap{
+var clocks = template.FuncMap{
 	"day":   func(t time.Time) string { return t.In(recheck.KST).Format(time.DateOnly) },
 	"clock": func(t time.Time) string { return t.In(recheck.KST).Format("2006-01-02 15:04") },
+}
+
+var page = template.Must(template.New("page").Funcs(clocks).Funcs(template.FuncMap{
 	"stamp": func(t time.Time) string { return t.In(recheck.KST).Format(time.RFC3339) },
 	"label": func(r Reason) string { return reasonLabels[r] },
 	"event": func(k Kind) bool { return evidenceOf[k].event },
