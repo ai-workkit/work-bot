@@ -1,5 +1,5 @@
 // Package status는 온톨로지 질의 응답에서 현황판의 사실을 뽑고 요약, 순서, 게시할 파일을 만든다.
-// 질의 호출, 예약 실행, 게시는 하지 않는다. 형식과 정한 이유는 docs/design/v0.3.md에 있다.
+// 질의는 Collector만 부른다. 예약 실행과 게시는 하지 않는다. 형식과 정한 이유는 docs/design/v0.3.md에 있다.
 package status
 
 import (
@@ -30,18 +30,21 @@ type Collection struct {
 	Stale    int       // 출처와 맞춘 지 오래된 객체
 	Oldest   time.Time // 온톨로지가 다시 읽는 객체 가운데 가장 오래된 확인 시각. 없으면 0
 	Failures []Failure
+	// ThreadsUnasked는 팀 방의 스레드를 묻지 않았다는 뜻이다. 스레드가 없는 것과 다르다.
+	ThreadsUnasked bool
 }
 
-// file은 수집 파일이다. 응답 자리에는 /v1/query의 본문을 받은 그대로 둔다.
+// file은 수집 파일이다. 응답 자리에는 온톨로지가 준 본문을 받은 그대로 둔다.
 type file struct {
-	AsOf  time.Time  `json:"as_of"`
-	Teams []teamFile `json:"teams"`
+	AsOf           time.Time  `json:"as_of"`
+	ThreadsUnasked bool       `json:"threads_unasked,omitzero"` // 참이면 threads가 없어야 함
+	Teams          []teamFile `json:"teams"`
 }
 
 type teamFile struct {
 	Team    json.RawMessage      `json:"team"`
 	Issues  json.RawMessage      `json:"issues"`
-	Threads json.RawMessage      `json:"threads"`
+	Threads json.RawMessage      `json:"threads,omitempty"`
 	ByIssue map[string]issueFile `json:"by_issue"`
 }
 

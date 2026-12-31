@@ -22,6 +22,9 @@ code, time, .note { font-size: .85em; opacity: .75; }
 <li>수집 시각 {{clock .AsOf}}</li>
 <li>가장 오래된 확인 {{if .Collection.Oldest.IsZero}}없음{{else}}{{clock .Collection.Oldest}}{{end}}</li>
 <li>객체 {{.Collection.Objects}}개, <span{{if .Collection.Stale}} class="stale"{{end}}>확인한 지 오래된 객체 {{.Collection.Stale}}개</span></li>
+{{- if .Collection.ThreadsUnasked}}
+<li>팀 방의 스레드는 묻지 않음</li>
+{{- end}}
 <li>근거가 없어 버린 행 {{.Dropped}}개</li>
 </ul>
 </section>
