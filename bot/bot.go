@@ -167,7 +167,11 @@ func (b *Bot) delegate(ctx context.Context, res Result) (Result, error) {
 		return undecided(lookFailed)
 	}
 	c, err := card.Build(draft)
-	return answered(ctx, res, Success, c, err)
+	if err != nil { // 글은 모델이 쓴 것이라 카드로 만들지 못하는 답도 올 수 있다. 코드의 결함으로 끝내지 않는다
+		res.LookupErr = fmt.Errorf("카드 구성: %w", err)
+		return undecided(lookFailed)
+	}
+	return answered(ctx, res, Success, c, nil)
 }
 
 // classify는 분류 모델의 결과를 res.Decision에 적용한다.
