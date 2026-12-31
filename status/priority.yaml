@@ -1,0 +1,8 @@
+# 현황판에서 이슈를 위로 올리는 기준. 사람이 PR로 바꾼다.
+# blocked의 목록이 비어 있으면 막힌 이슈로 보는 것이 없다.
+# due_within_days는 측정 전 임시값이다. 0이면 오늘까지와 지난 마감만 올린다.
+version: 1
+blocked:
+  labels: []
+  statuses: []
+due_within_days: 3
