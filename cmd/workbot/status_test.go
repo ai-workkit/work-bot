@@ -95,3 +95,23 @@ func TestStatusUsage(t *testing.T) {
 		assertNoFile(t, out)
 	}
 }
+
+func TestStatusEval(t *testing.T) {
+	const labels = "../../status/testdata/labels.json"
+	var stdout, stderr bytes.Buffer
+	code := run(context.Background(), []string{"status-eval", "--answers", answersFile, "--labels", labels}, &stdout, &stderr)
+	if code != exitOK || stdout.String() != "재현율 0.67 (4/6), 정밀도 0.67 (4/6), 버린 행 0건\n" || stderr.Len() != 0 {
+		t.Errorf("code = %d, stdout = %q, stderr = %q", code, stdout.String(), stderr.String())
+	}
+	other := writeFile(t, `{"as_of":"2026-12-22T08:30:00+09:00","sampled":["issue:none"],"facts":[]}`)
+	for name, args := range map[string][]string{
+		"no_labels":    {"--answers", answersFile},
+		"not_labels":   {"--answers", answersFile, "--labels", answersFile},
+		"other_sample": {"--answers", answersFile, "--labels", other},
+	} {
+		stdout.Reset()
+		if code := run(context.Background(), append([]string{"status-eval"}, args...), &stdout, &stderr); code != exitUsage || stdout.Len() != 0 {
+			t.Errorf("%s: code = %d, stdout = %q", name, code, stdout.String())
+		}
+	}
+}

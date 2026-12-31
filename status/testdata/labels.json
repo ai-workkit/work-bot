@@ -1,0 +1,12 @@
+{
+  "as_of": "2026-12-22T08:30:00+09:00",
+  "sampled": ["issue:I_example1", "issue:I_example3", "team:payments"],
+  "facts": [
+    {"subject": "issue:I_example1", "kind": "issue_state", "evidence": "issue:I_example1"},
+    {"subject": "issue:I_example1", "kind": "pr_merged", "evidence": "pr:R_example#12"},
+    {"subject": "issue:I_example1", "kind": "pr_open", "evidence": "pr:R_example#13"},
+    {"subject": "issue:I_example1", "kind": "pr_open", "evidence": "pr:R_example#17"},
+    {"subject": "issue:I_example1", "kind": "other", "evidence": "manual/1"},
+    {"subject": "issue:I_example3", "kind": "issue_state", "evidence": "issue:I_example3"}
+  ]
+}
