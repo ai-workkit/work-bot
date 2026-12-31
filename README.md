@@ -38,7 +38,7 @@
 | 경로 | 내용 | 상태 |
 |---|---|---|
 | `.github/workflows/ci.yml` | 이 저장소 CI | 있음 |
-| `cmd/workbot/` | 고정 이벤트 재현(`replay`), 분기 판정(`label`), 재채점 목록(`recheck`), 버튼·반응 판정(`score`), 주간 보고(`report`). 수신 서버는 `bot-runtime`으로 옮김 | 있음 |
+| `cmd/workbot/` | 고정 이벤트 재현(`replay`), 분기 판정(`label`), 재채점 목록(`recheck`), 버튼·반응 판정(`score`), 주간 보고(`report`), 현황판 파일(`status`). 수신 서버는 `bot-runtime`으로 옮김 | 있음 |
 | `inbound/` | 이벤트 수신, ack, 중복 제거 | `bot-runtime`으로 옮김 |
 | `slackevent/` | `app_mention` 이벤트 읽기 | 있음 |
 | `route/` | 답한 스레드 무시와 규칙 분기, 분류 설정과 문턱 | 있음 |
@@ -54,7 +54,7 @@
 | `bot/` | 메시지 하나의 분기, 조회, 답 카드 구성 | 있음 |
 | `runrecord/` | 실행 1회의 `record.Span` 생성과 JSON Lines 저장 | 있음 |
 | `limits/` | 방 단위 상한, 반론 스레드 상한, 진동 감지 | `bot-runtime`으로 옮김 |
-| `status/` | 온톨로지 질의 응답에서 현황판의 사실과 수집 상태를 뽑고, 근거 없는 행을 버리고, 이슈를 우선순위로 세움. 도구 없는 모델이 쓴 요약은 근거를 인용한 문장만 남김. 게시 파일은 이슈 #18 | 게시 파일은 없음 |
+| `status/` | 온톨로지 질의 응답에서 현황판의 사실과 수집 상태를 뽑고, 근거 없는 행을 버리고, 이슈를 우선순위로 세움. 도구 없는 모델이 쓴 요약은 근거를 인용한 문장만 남김. 정적 HTML을 만들고 게시는 하지 않음 | 있음 |
 | `docs/` | 설계 메모, 측정 결과. 실제 주간 보고는 `docs/reports/`에 두며 아직 없음 | 있음 |
 
 ## 권한 경계
@@ -160,6 +160,21 @@ go run ./cmd/workbot replay --event cmd/workbot/testdata/event_unmatched.json \
 - `--agent` 파일 형식: `{"provider", "name", "exit_code", "refusal", "answer", "objects"}`. 프로세스를 띄우지 않는다
 - `--wiki`와 `--lookup`의 `wiki_lookup`은 함께 쓰지 않는다
 
+현황판은 온톨로지 질의 응답을 모은 파일로 만든다. 온톨로지와 모델은 부르지 않고 게시도 하지 않는다.
+
+```sh
+go run ./cmd/workbot status --answers status/testdata/collection.json --data-scope internal \
+  --summarizer cmd/workbot/testdata/summaries.json --out out
+```
+
+- stdout: `2026-12-22 이슈 3건, 버린 행 0건, 지운 문장 1건`. 파일은 `out/status-2026-12-22.html`
+- 수집 파일의 형식과 필요한 질의는 [v0.3 계약](docs/design/v0.3.md)에 있다. 테스트 자료는 모두 합성값이다
+- 쓰지 못한 응답이 하나라도 있으면 파일을 만들지 않고 stderr에 `수집 실패`와 `게시 중단`을 적는다. 종료 코드 1
+- 요약하지 못하면 `요약 없음`으로 두고 사실은 싣는다. `--summarizer`를 빼도 같다
+- 같은 날의 파일이 있으면 그대로 두고 종료 코드 3
+- 막힌 이슈로 볼 라벨과 상태, 마감 임박의 날수는 `status/priority.yaml`에서 사람이 정한다
+- 결과 파일에는 이슈 제목이 들어간다. 저장소에 올리지 않는다
+
 ## 실행 기록
 
 | 속성 | 채우는 곳 | 값 |
@@ -211,8 +226,10 @@ go test -race ./...
 - `wiki/`, `agent/`: 가짜 검색기와 가짜 실행기로 `go test -race ./...`, llm-wiki 5f191d5를 받은 `workbot replay --wiki`, `workbot replay --agent` 실행 확인
 - 못 함: 실제 샌드박스와 도구 프록시를 거친 에이전트 실행(ai-workkit/bot-runtime#27)
 - 못 함: 위키 검색 결과가 질문과 관련 있는지. 낱말 하나만 맞아도 결과가 나옴
-- `status/`: ontology e39bdaf의 계약 문서를 따른 합성 응답으로 `go test -race ./...` 확인([계약](docs/design/v0.3.md))
+- `status/`: ontology e39bdaf의 계약 문서를 따른 합성 응답으로 `go test -race ./...`, `workbot status` 실행 확인([계약](docs/design/v0.3.md))
 - 못 함: 실제 온톨로지 응답으로 만든 사실. 저장된 질의의 정의(ai-workkit/ontology#28)와 질의를 부를 수집기가 없고, `/v1/query`는 `ontology-ui`만 받음
+- 못 함: 현황판의 게시와 평일 아침 예약. 게시 위치와 볼 수 있는 사람을 정하지 않음. 응답에는 질의한 사람이 볼 수 있는 객체가 들어 있어 게시할 곳의 사람이 모두 봐도 되는지 따로 확인해야 함
+- 못 함: `workbot status`의 실행 기록(`record.Span`). 예약 실행을 bot-runtime에 이을 때 남김
 - 못 함: 실제 모델의 요약. fake 모델로만 확인했고 지시를 지키는지, 비용, 지연은 모름
 - 못 함: 요약 문장의 내용이 인용한 사실과 맞는지. 대조 규칙은 있는 사실을 인용했는지만 봄
 - 못 함: 막힌 이슈 고르기. 무엇을 막힘으로 볼지 사람이 정하지 않아 `status/priority.yaml`의 라벨과 상태 목록이 비어 있음

@@ -1,0 +1,12 @@
+{
+  "provider": "example-provider",
+  "name": "example-model",
+  "teams": {
+    "team:payments": {
+      "text": "{\"sentences\":[{\"facts\":[\"f8\"],\"text\":\"재시도 PR이 병합됐다.\"},{\"facts\":[],\"text\":\"리뷰를 마쳤다.\"}]}",
+      "model": "example-model",
+      "input_tokens": 400,
+      "output_tokens": 60
+    }
+  }
+}
