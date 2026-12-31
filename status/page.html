@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현황판 {{day .AsOf}}</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 15px/1.6 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+h2 { margin-top: 2.5rem; border-bottom: 1px solid; }
+h3 { margin-bottom: 0; }
+code, time, .note { font-size: .85em; opacity: .75; }
+.reason { font-size: .85em; border: 1px solid; border-radius: .25rem; padding: 0 .35rem; }
+.stale { font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>현황판 {{day .AsOf}}</h1>
+<section aria-label="수집 상태">
+<ul>
+<li>수집 시각 {{clock .AsOf}}</li>
+<li>가장 오래된 확인 {{if .Collection.Oldest.IsZero}}없음{{else}}{{clock .Collection.Oldest}}{{end}}</li>
+<li>객체 {{.Collection.Objects}}개, <span{{if .Collection.Stale}} class="stale"{{end}}>확인한 지 오래된 객체 {{.Collection.Stale}}개</span></li>
+<li>근거가 없어 버린 행 {{.Dropped}}개</li>
+</ul>
+</section>
+{{- range .Teams}}
+<section>
+<h2>{{.Name}}</h2>
+{{- if .Summary.Sentences}}
+{{- range .Summary.Sentences}}
+<p>{{.Text}} <code>{{range $i, $f := .Facts}}{{if $i}}, {{end}}{{$f.Evidence}}{{end}}</code></p>
+{{- end}}
+{{- else}}
+<p>요약 없음</p>
+{{- end}}
+{{- if or .Summary.Removed .Summary.Omitted}}
+<p class="note">근거가 없어 지운 문장 {{.Summary.Removed}}개, 요약에 넣지 않은 사실 {{.Summary.Omitted}}개</p>
+{{- end}}
+{{- template "facts" .Facts}}
+{{- range .Rows}}
+<h3>{{if link .URL}}<a href="{{.URL}}">{{.Key}}</a>{{else}}{{.Key}}{{end}} {{.Title}}{{range .Reasons}} <span class="reason">{{label .}}</span>{{end}}</h3>
+{{- template "facts" .Facts}}
+{{- end}}
+</section>
+{{- end}}
+</body>
+</html>
+{{define "facts"}}
+{{- if .}}
+<ul>
+{{- range .}}
+<li>{{.Text}} <time datetime="{{stamp .At}}">{{if event .Kind}}{{clock .At}}{{else}}{{clock .At}} 확인{{end}}</time> <code>{{.Evidence}}</code></li>
+{{- end}}
+</ul>
+{{- end}}
+{{- end}}

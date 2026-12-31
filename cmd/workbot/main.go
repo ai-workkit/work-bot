@@ -1,4 +1,4 @@
-// Command workbot은 고정 이벤트 파일로 업무 봇의 실행 한 번을 재현하고 실행에 판정을 붙인다. 아침 재채점 목록과 주간 보고도 만든다.
+// Command workbot은 고정 이벤트 파일로 업무 봇의 실행 한 번을 재현하고 실행에 판정을 붙인다. 아침 재채점 목록, 주간 보고, 현황판도 만든다.
 package main
 
 import (
@@ -13,7 +13,8 @@ const usage = `사용법:
   workbot label --runs 파일 --scores 파일 --run 실행id --route 분기 --evidence 출처/식별자
   workbot recheck --runs 파일 --room 방 --date 날짜 [--links 파일] [--out 폴더]
   workbot score --runs 파일 --scores 파일 --event 파일 [--posts 파일 --bot-user 사용자id]
-  workbot report --runs 파일 --scores 파일 --week 주 [--as-of 시각] [--out 폴더]`
+  workbot report --runs 파일 --scores 파일 --week 주 [--as-of 시각] [--out 폴더]
+  workbot status --answers 파일 --data-scope 범위 [--summarizer 파일] [--out 폴더]`
 
 // 종료 코드.
 const (
@@ -40,6 +41,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			return scoreEvent(args[1:], stdout, stderr)
 		case "report":
 			return weeklyReport(args[1:], stdout, stderr)
+		case "status":
+			return statusBoard(ctx, args[1:], stdout, stderr)
 		}
 	}
 	_, _ = fmt.Fprintln(stderr, usage)
