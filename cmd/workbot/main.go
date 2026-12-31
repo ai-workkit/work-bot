@@ -14,7 +14,8 @@ const usage = `사용법:
   workbot recheck --runs 파일 --room 방 --date 날짜 [--links 파일] [--out 폴더]
   workbot score --runs 파일 --scores 파일 --event 파일 [--posts 파일 --bot-user 사용자id]
   workbot report --runs 파일 --scores 파일 --week 주 [--as-of 시각] [--out 폴더]
-  workbot status --answers 파일 --data-scope 범위 [--summarizer 파일] [--out 폴더]`
+  workbot status --answers 파일 --data-scope 범위 [--summarizer 파일] [--out 폴더]
+  workbot status-eval --answers 파일 --labels 파일`
 
 // 종료 코드.
 const (
@@ -43,6 +44,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			return weeklyReport(args[1:], stdout, stderr)
 		case "status":
 			return statusBoard(ctx, args[1:], stdout, stderr)
+		case "status-eval":
+			return statusEval(args[1:], stdout, stderr)
 		}
 	}
 	_, _ = fmt.Fprintln(stderr, usage)

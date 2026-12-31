@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"flag"
@@ -101,5 +102,46 @@ func statusBoard(ctx context.Context, args []string, stdout, stderr io.Writer) i
 		return fail(exitRecord, fmt.Errorf("현황판 저장: %w", err))
 	}
 	_, _ = fmt.Fprintf(stdout, "%s 이슈 %d건, 버린 행 %d건, 지운 문장 %d건\n", day, issues, board.Dropped(), removed)
+	return exitOK
+}
+
+// statusEval은 사람이 적은 표본 라벨로 현황판 사실의 재현율과 정밀도를 센다.
+func statusEval(args []string, stdout, stderr io.Writer) int {
+	fail := failTo(stderr)
+
+	var answersPath, labelsPath string
+	flags := flag.NewFlagSet("status-eval", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	flags.StringVar(&answersPath, "answers", "", "현황판을 만든 수집 파일")
+	flags.StringVar(&labelsPath, "labels", "", "표본 라벨 JSON 파일")
+	if err := parseFlags(flags, args, "answers", "labels"); err != nil {
+		return fail(exitUsage, err)
+	}
+
+	snapshot, err := readSnapshot(answersPath)
+	if err != nil {
+		return fail(exitUsage, fmt.Errorf("--answers: %w", err))
+	}
+	data, err := os.ReadFile(labelsPath)
+	if err != nil {
+		return fail(exitUsage, fmt.Errorf("--labels: %w", err))
+	}
+	labels, err := status.ReadLabels(bytes.NewReader(data))
+	if err != nil {
+		return fail(exitUsage, fmt.Errorf("--labels: %w", err))
+	}
+	priority, err := status.DefaultPriority()
+	if err != nil {
+		return fail(exitUsage, err)
+	}
+	board := status.Board{AsOf: snapshot.AsOf, Collection: snapshot.Collection}
+	for _, team := range snapshot.Teams {
+		board.Teams = append(board.Teams, status.TeamBoard{Section: priority.Arrange(team, snapshot.AsOf)})
+	}
+	recall, precision, err := labels.Score(board)
+	if err != nil {
+		return fail(exitUsage, fmt.Errorf("표본 평가: %w", err))
+	}
+	_, _ = fmt.Fprintf(stdout, "재현율 %v, 정밀도 %v, 버린 행 %d건\n", recall, precision, board.Dropped())
 	return exitOK
 }
