@@ -286,6 +286,30 @@ func TestHandleDelegates(t *testing.T) {
 	}
 }
 
+// 에이전트의 답이나 프록시의 객체가 카드로 만들 수 없는 값이어도 질문한 사람에게 확인하지 못했다고 답한다.
+func TestHandleDelegateUnusableAnswer(t *testing.T) {
+	object := card.Evidence{ID: "file:a", Label: "a"}
+	for name, d := range map[string]card.Draft{
+		"invisible_claim":      {Evidence: []card.Evidence{object}, Verified: []card.Claim{{Text: "\u200b", EvidenceIDs: []string{"file:a"}}}},
+		"invisible_unverified": {Unverified: []string{"\u2060 \u200b"}},
+		"object_without_label": {Evidence: []card.Evidence{{ID: "file:a"}}, Unverified: []string{"x"}},
+		"object_id_format":     {Evidence: []card.Evidence{{ID: "file:a\u202e", Label: "a"}}, Unverified: []string{"x"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			b := newModelBot(t, codeGuess(), nil)
+			b.Agent = &fakeDelegate{ref: agentRef, draft: d}
+			res, err := b.Handle(context.Background(), event(unmatched))
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := unverifiedCard(t, "코드 조회에 실패해 확인하지 못함")
+			if res.Status != Undecidable || res.LookupErr == nil || len(res.Calls) != 2 || !reflect.DeepEqual(res.Card, want) {
+				t.Errorf("res = %+v", res)
+			}
+		})
+	}
+}
+
 func TestHandleDelegateDeadline(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
