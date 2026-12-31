@@ -1,0 +1,338 @@
+{
+  "as_of": "2026-12-22T08:30:00+09:00",
+  "teams": [
+    {
+      "team": {
+        "objects": [
+          {
+            "type": "Team",
+            "id": "team:payments",
+            "observed_at": "2026-12-21T20:00:00.5Z",
+            "stale": false,
+            "properties": {
+              "name": "결제",
+              "slug": "payments",
+              "parent": null,
+              "oncall_schedule_ref": null,
+              "channel_id": "C00000001"
+            }
+          }
+        ],
+        "next": ""
+      },
+      "issues": {
+        "objects": [
+          {
+            "type": "Issue",
+            "id": "issue:I_example1",
+            "observed_at": "2026-12-21T23:20:00Z",
+            "stale": false,
+            "properties": {
+              "tracker": "github",
+              "key": "acme/api#1",
+              "title": "결제 재시도",
+              "status": "open",
+              "status_category": "todo",
+              "assignee": "person:assignee-1",
+              "reporter": "person:reporter-1",
+              "labels": [],
+              "due": null,
+              "updated_at": "2026-12-21T05:00:00+00:00",
+              "url": "https://tracker.example/acme/api/1",
+              "body_hash": null
+            }
+          },
+          {
+            "type": "Issue",
+            "id": "issue:I_example2",
+            "observed_at": "2026-12-21T23:20:00Z",
+            "stale": false,
+            "properties": {
+              "tracker": "github",
+              "key": "acme/api#2",
+              "title": "정산 파일 <b>누락</b>",
+              "status": "open",
+              "status_category": "todo",
+              "assignee": null,
+              "reporter": "person:reporter-1",
+              "labels": [
+                "bug"
+              ],
+              "due": "2026-12-23",
+              "updated_at": "2026-12-21T05:00:00+00:00",
+              "url": "https://tracker.example/acme/api/2",
+              "body_hash": null
+            }
+          },
+          {
+            "type": "Issue",
+            "id": "issue:I_example3",
+            "observed_at": "2026-12-21T19:00:00Z",
+            "stale": true,
+            "properties": {
+              "tracker": "github",
+              "key": "acme/api#3",
+              "title": "문서 정리",
+              "status": "closed",
+              "status_category": "done",
+              "assignee": null,
+              "reporter": "person:reporter-1",
+              "labels": [],
+              "due": null,
+              "updated_at": "2026-12-21T05:00:00+00:00",
+              "url": "https://tracker.example/acme/api/3",
+              "body_hash": null
+            }
+          }
+        ],
+        "next": ""
+      },
+      "threads": {
+        "objects": [
+          {
+            "type": "Thread",
+            "id": "thread:C00000001/1766200000.000100",
+            "observed_at": "2026-12-19T00:00:00Z",
+            "stale": null,
+            "properties": {
+              "channel_id": "C00000001",
+              "thread_ts": "1766200000.000100",
+              "started_at": "2026-12-20T03:06:40+00:00",
+              "bot_replies": 1,
+              "resolved": null
+            }
+          },
+          {
+            "type": "Thread",
+            "id": "thread:C00000001/1766210000.000200",
+            "observed_at": "2026-12-19T00:00:00Z",
+            "stale": null,
+            "properties": {
+              "channel_id": "C00000001",
+              "thread_ts": "1766210000.000200",
+              "started_at": "2026-12-20T05:53:20+00:00",
+              "bot_replies": 1,
+              "resolved": true
+            }
+          }
+        ],
+        "next": ""
+      },
+      "by_issue": {
+        "issue:I_example1": {
+          "pull_requests": {
+            "objects": [
+              {
+                "type": "PullRequest",
+                "id": "pr:R_example#12",
+                "observed_at": "2026-12-01T00:00:00Z",
+                "stale": null,
+                "properties": {
+                  "number": 12,
+                  "title": "재시도 추가",
+                  "state": "merged",
+                  "draft": false,
+                  "author": "author-login",
+                  "base": "main",
+                  "head_sha": "a1",
+                  "merge_sha": null,
+                  "merged_at": "2026-12-21T06:30:00+00:00",
+                  "closed_at": "2026-12-21T06:30:00+00:00",
+                  "changed_paths_ref": null,
+                  "labels": []
+                }
+              },
+              {
+                "type": "PullRequest",
+                "id": "pr:R_example#13",
+                "observed_at": "2026-12-21T23:20:00Z",
+                "stale": false,
+                "properties": {
+                  "number": 13,
+                  "title": "재시도 간격",
+                  "state": "open",
+                  "draft": false,
+                  "author": "author-login",
+                  "base": "main",
+                  "head_sha": "b2",
+                  "merge_sha": null,
+                  "merged_at": null,
+                  "closed_at": null,
+                  "changed_paths_ref": null,
+                  "labels": []
+                }
+              }
+            ],
+            "next": ""
+          },
+          "check_runs": {
+            "objects": [
+              {
+                "type": "CheckRun",
+                "id": "check_run:CR_1",
+                "observed_at": "2026-12-21T23:20:00Z",
+                "stale": null,
+                "properties": {
+                  "name": "test",
+                  "head_sha": "b1",
+                  "status": "completed",
+                  "conclusion": "failure",
+                  "started_at": "2026-12-21T07:00:00+00:00",
+                  "completed_at": "2026-12-21T07:05:00+00:00",
+                  "attempt": 1,
+                  "workflow_ref": ".github/workflows/ci.yml"
+                }
+              },
+              {
+                "type": "CheckRun",
+                "id": "check_run:CR_2",
+                "observed_at": "2026-12-21T23:20:00Z",
+                "stale": null,
+                "properties": {
+                  "name": "test",
+                  "head_sha": "b2",
+                  "status": "completed",
+                  "conclusion": "failure",
+                  "started_at": "2026-12-21T07:00:00+00:00",
+                  "completed_at": "2026-12-21T07:05:00+00:00",
+                  "attempt": 1,
+                  "workflow_ref": ".github/workflows/ci.yml"
+                }
+              },
+              {
+                "type": "CheckRun",
+                "id": "check_run:CR_3",
+                "observed_at": "2026-12-21T23:20:00Z",
+                "stale": null,
+                "properties": {
+                  "name": "test",
+                  "head_sha": "b2",
+                  "status": "completed",
+                  "conclusion": "success",
+                  "started_at": "2026-12-21T07:00:00+00:00",
+                  "completed_at": "2026-12-21T07:05:00+00:00",
+                  "attempt": 2,
+                  "workflow_ref": ".github/workflows/ci.yml"
+                }
+              },
+              {
+                "type": "CheckRun",
+                "id": "check_run:CR_4",
+                "observed_at": "2026-12-21T23:20:00Z",
+                "stale": null,
+                "properties": {
+                  "name": "lint",
+                  "head_sha": "b2",
+                  "status": "completed",
+                  "conclusion": "timed_out",
+                  "started_at": "2026-12-21T07:00:00+00:00",
+                  "completed_at": "2026-12-21T07:05:00+00:00",
+                  "attempt": 1,
+                  "workflow_ref": ".github/workflows/ci.yml"
+                }
+              },
+              {
+                "type": "CheckRun",
+                "id": "check_run:CR_5",
+                "observed_at": "2026-12-21T23:20:00Z",
+                "stale": false,
+                "properties": {
+                  "name": "build",
+                  "head_sha": "b2",
+                  "status": "in_progress",
+                  "conclusion": null,
+                  "started_at": "2026-12-21T07:00:00+00:00",
+                  "completed_at": null,
+                  "attempt": 1,
+                  "workflow_ref": ".github/workflows/ci.yml"
+                }
+              }
+            ],
+            "next": ""
+          }
+        },
+        "issue:I_example2": {
+          "pull_requests": {
+            "objects": [
+              {
+                "type": "PullRequest",
+                "id": "pr:R_example#14",
+                "observed_at": "2026-12-21T23:20:00Z",
+                "stale": false,
+                "properties": {
+                  "number": 14,
+                  "title": "누락 재현",
+                  "state": "open",
+                  "draft": true,
+                  "author": "author-login",
+                  "base": "main",
+                  "head_sha": "c1",
+                  "merge_sha": null,
+                  "merged_at": null,
+                  "closed_at": null,
+                  "changed_paths_ref": null,
+                  "labels": []
+                }
+              },
+              {
+                "type": "PullRequest",
+                "id": "pr:R_example#15",
+                "observed_at": "2026-12-21T23:20:00Z",
+                "stale": null,
+                "properties": {
+                  "number": 15,
+                  "title": "다른 방법",
+                  "state": "closed",
+                  "draft": false,
+                  "author": "author-login",
+                  "base": "main",
+                  "head_sha": "a1",
+                  "merge_sha": null,
+                  "merged_at": null,
+                  "closed_at": "2026-12-20T01:00:00+00:00",
+                  "changed_paths_ref": null,
+                  "labels": []
+                }
+              },
+              {
+                "type": "PullRequest",
+                "id": "pr:R_example#16",
+                "observed_at": "2026-12-21T23:20:00Z",
+                "stale": false,
+                "properties": {
+                  "number": 16,
+                  "title": "옮긴 PR",
+                  "state": null,
+                  "draft": false,
+                  "author": "author-login",
+                  "base": "main",
+                  "head_sha": "a1",
+                  "merge_sha": null,
+                  "merged_at": null,
+                  "closed_at": null,
+                  "changed_paths_ref": null,
+                  "labels": []
+                }
+              }
+            ],
+            "next": ""
+          },
+          "check_runs": {
+            "objects": [],
+            "next": ""
+          }
+        },
+        "issue:I_example3": {
+          "pull_requests": {
+            "objects": [],
+            "next": ""
+          },
+          "check_runs": {
+            "objects": [],
+            "next": ""
+          }
+        }
+      }
+    }
+  ]
+}
