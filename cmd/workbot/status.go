@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/ai-workkit/work-bot/classify"
@@ -39,6 +40,69 @@ func readSnapshot(path string) (s status.Snapshot, err error) {
 	}
 	defer func() { err = errors.Join(err, f.Close()) }()
 	return status.Read(f)
+}
+
+// readToken은 토큰 파일을 읽는다. 그룹 쓰기나 다른 사용자 권한이 있으면 거부한다.
+func readToken(path string) (string, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return "", err
+	}
+	if !info.Mode().IsRegular() || info.Mode().Perm()&0o027 != 0 {
+		return "", errors.New("그룹 쓰기와 다른 사용자 권한이 없는 일반 파일이어야 함")
+	}
+	data, err := os.ReadFile(path)
+	return strings.TrimSuffix(string(data), "\n"), err
+}
+
+// statusCollect는 온톨로지의 저장된 질의를 불러 status가 읽을 수집 파일을 만든다. 모델을 부르지 않는다.
+func statusCollect(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	fail := failTo(stderr)
+
+	var base, tokenPath, teams, out string
+	var timeout time.Duration
+	flags := flag.NewFlagSet("status-collect", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	flags.StringVar(&base, "ontology", "", "온톨로지 API의 주소")
+	flags.StringVar(&tokenPath, "token-file", "", "query 범위의 봇 토큰 파일")
+	flags.StringVar(&teams, "teams", "", "팀의 slug. 쉼표로 여럿")
+	flags.StringVar(&out, "out", "out", "수집 파일을 쓸 폴더")
+	flags.DurationVar(&timeout, "timeout", 5*time.Minute, "모든 질의의 기한")
+	if err := parseFlags(flags, args, "ontology", "token-file", "teams", "out"); err != nil {
+		return fail(exitUsage, err)
+	}
+	token, err := readToken(tokenPath)
+	if err != nil {
+		return fail(exitUsage, fmt.Errorf("--token-file: %w", err))
+	}
+	collector, err := status.NewCollector(base, token, strings.Split(teams, ","))
+	if err != nil {
+		return fail(exitUsage, err)
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	now := time.Now().Truncate(time.Second)
+	data, failures, err := collector.Collect(ctx, now)
+	if err != nil {
+		return fail(exitHandle, fmt.Errorf("수집 중단: %w", err))
+	}
+	if len(failures) > 0 {
+		printFailures(stderr, failures)
+		return fail(exitHandle, fmt.Errorf("수집 중단: %w", status.ErrCollection))
+	}
+	path := filepath.Join(out, "answers-"+now.In(recheck.KST).Format("2006-01-02T150405")+".json")
+	if err := createFile(path, data); err != nil {
+		return fail(exitRecord, fmt.Errorf("수집 파일 저장: %w", err))
+	}
+	_, _ = fmt.Fprintln(stdout, path)
+	return exitOK
+}
+
+func printFailures(w io.Writer, failures []status.Failure) {
+	for _, f := range failures {
+		_, _ = fmt.Fprintln(w, "수집 실패:", f.Query, f.Code)
+	}
 }
 
 // statusBoard는 현황판 HTML 파일을 만든다. 게시는 하지 않는다.
@@ -72,9 +136,7 @@ func statusBoard(ctx context.Context, args []string, stdout, stderr io.Writer) i
 		return fail(exitUsage, err)
 	}
 	if failures := snapshot.Collection.Failures; len(failures) > 0 {
-		for _, f := range failures {
-			_, _ = fmt.Fprintln(stderr, "수집 실패:", f.Query, f.Code)
-		}
+		printFailures(stderr, failures)
 		return fail(exitHandle, fmt.Errorf("게시 중단: %w", status.ErrCollection))
 	}
 

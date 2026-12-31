@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -113,5 +115,65 @@ func TestStatusEval(t *testing.T) {
 		if code := run(context.Background(), append([]string{"status-eval"}, args...), &stdout, &stderr); code != exitUsage || stdout.Len() != 0 {
 			t.Errorf("%s: code = %d, stdout = %q", name, code, stdout.String())
 		}
+	}
+}
+
+func TestStatusCollect(t *testing.T) {
+	const team = `{"objects":[{"type":"Team","id":"team:a","observed_at":"2026-12-21T20:00:00Z","stale":false,"properties":{"name":"a","slug":"a"}}],"next":""}`
+	answers := map[string]string{"/v1/queries/board-team": team, "/v1/queries/board-issues": `{"objects":[],"next":""}`}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer fake-token" {
+			w.WriteHeader(http.StatusForbidden)
+		}
+		_, _ = w.Write([]byte(answers[r.URL.Path]))
+	}))
+	defer server.Close()
+	collect := func(token, teams, out string) (int, string, string) {
+		var stdout, stderr bytes.Buffer
+		code := run(context.Background(), []string{"status-collect", "--ontology", server.URL, "--token-file", token, "--teams", teams, "--out", out}, &stdout, &stderr)
+		return code, stdout.String(), stderr.String()
+	}
+	token := writeFile(t, "fake-token\n")
+	if err := os.Chmod(token, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	out := t.TempDir()
+	code, stdout, stderr := collect(token, "a", out)
+	if code != exitOK || stderr != "" {
+		t.Fatalf("code = %d, stderr = %q", code, stderr)
+	}
+	code, stdout, stderr = runStatus("--answers", strings.TrimSpace(stdout), "--data-scope", "internal", "--out", out)
+	if code != exitOK || !strings.HasSuffix(stdout, " 이슈 0건, 버린 행 0건, 지운 문장 0건\n") {
+		t.Errorf("code = %d, stdout = %q, stderr = %q", code, stdout, stderr)
+	}
+
+	other := writeFile(t, "other")
+	if err := os.Chmod(other, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	open := writeFile(t, "fake-token")
+	if err := os.Chmod(open, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for name, tt := range map[string]struct {
+		token, teams string
+		code         int
+		stderr       string
+	}{
+		"denied":     {other, "a", exitHandle, "수집 중단: 온톨로지가 거부함: board-team http_403\n"},
+		"other_team": {token, "b", exitHandle, "수집 실패: teams[0]/team bad_answer\n"},
+		"open_token": {open, "a", exitUsage, "--token-file: "},
+		"no_token":   {filepath.Join(out, "none"), "a", exitUsage, "--token-file: "},
+		"bad_team":   {token, "a,", exitUsage, "팀의 slug가 아니거나"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := filepath.Join(t.TempDir(), "out")
+			code, stdout, stderr := collect(tt.token, tt.teams, dir)
+			if code != tt.code || stdout != "" || !strings.HasPrefix(stderr, tt.stderr) || strings.Contains(stderr, "fake-token") {
+				t.Errorf("code = %d, stdout = %q, stderr = %q", code, stdout, stderr)
+			}
+			assertNoFile(t, dir)
+		})
 	}
 }

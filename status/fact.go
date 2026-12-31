@@ -58,6 +58,7 @@ type Team struct {
 	Name   string
 	Issues []Issue
 	Facts  []Fact
+	slug   string
 }
 
 // Snapshot은 수집 파일 하나에서 읽은 것 전부다.
@@ -127,7 +128,7 @@ func Read(r io.Reader) (Snapshot, error) {
 	if err != nil {
 		return Snapshot{}, err
 	}
-	s := Snapshot{AsOf: f.AsOf}
+	s := Snapshot{AsOf: f.AsOf, Collection: Collection{ThreadsUnasked: f.ThreadsUnasked}}
 	for i, t := range f.Teams {
 		s.Teams = append(s.Teams, readTeam(&s.Collection, fmt.Sprintf("teams[%d]", i), t))
 	}
@@ -140,12 +141,19 @@ func readTeam(c *Collection, at string, f teamFile) Team {
 	switch {
 	case len(found) == 1:
 		p := found[0].Properties
-		team.ID, team.Name = found[0].ID, cmp.Or(p.Name, p.Slug)
+		team.ID, team.Name, team.slug = found[0].ID, cmp.Or(p.Name, p.Slug), p.Slug
 	case found != nil:
 		c.fail(at+"/team", codeBadAnswer)
 	}
 
-	for _, o := range decode[threadProperties](c, at+"/threads", "Thread", f.Threads) {
+	var threads []object[threadProperties]
+	switch {
+	case !c.ThreadsUnasked:
+		threads = decode[threadProperties](c, at+"/threads", "Thread", f.Threads)
+	case len(f.Threads) > 0:
+		c.fail(at+"/threads", codeBadAnswer)
+	}
+	for _, o := range threads {
 		if !o.Properties.Resolved {
 			team.Facts = append(team.Facts, Fact{
 				Subject: team.ID, Kind: ThreadOpen, Text: "팀 방에 해결 표시가 없는 스레드",

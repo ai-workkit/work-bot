@@ -38,7 +38,7 @@
 | 경로 | 내용 | 상태 |
 |---|---|---|
 | `.github/workflows/ci.yml` | 이 저장소 CI | 있음 |
-| `cmd/workbot/` | 고정 이벤트 재현(`replay`), 분기 판정(`label`), 재채점 목록(`recheck`), 버튼·반응 판정(`score`), 주간 보고(`report`), 현황판 파일(`status`)과 표본 평가(`status-eval`). 수신 서버는 `bot-runtime`으로 옮김 | 있음 |
+| `cmd/workbot/` | 고정 이벤트 재현(`replay`), 분기 판정(`label`), 재채점 목록(`recheck`), 버튼·반응 판정(`score`), 주간 보고(`report`), 현황판의 수집 파일(`status-collect`), 현황판 파일(`status`)과 표본 평가(`status-eval`). 수신 서버는 `bot-runtime`으로 옮김 | 있음 |
 | `inbound/` | 이벤트 수신, ack, 중복 제거 | `bot-runtime`으로 옮김 |
 | `slackevent/` | `app_mention` 이벤트 읽기 | 있음 |
 | `route/` | 답한 스레드 무시와 규칙 분기, 분류 설정과 문턱 | 있음 |
@@ -176,7 +176,20 @@ go run ./cmd/workbot replay --event cmd/workbot/testdata/event_unmatched.json \
 - `--agent` 파일 형식: `{"provider", "name", "exit_code", "refusal", "answer", "objects"}`. 프로세스를 띄우지 않는다
 - `--wiki`와 `--lookup`의 `wiki_lookup`은 함께 쓰지 않는다
 
-현황판은 온톨로지 질의 응답을 모은 파일로 만든다. 온톨로지와 모델은 부르지 않고 게시도 하지 않는다.
+온톨로지의 저장된 질의(`GET /v1/queries/<이름>`)를 불러 현황판의 수집 파일을 만든다. 모델을 부르지 않는 명령이고 토큰은 이 명령만 읽는다.
+
+```sh
+go run ./cmd/workbot status-collect --ontology http://127.0.0.1:<포트> --token-file <토큰 파일> --teams payments --out out
+```
+
+- stdout: 만든 파일의 경로 `out/answers-<날짜>T<시각>.json`. 이 파일을 아래 `status --answers`에 준다
+- 부르는 질의: `board-team`, `board-issues`, `board-issue-prs`, `board-issue-checks`. 토큰은 런타임이 `query` 범위로 발급한 봇 토큰이고 `queries`에 넷이 모두 있어야 한다
+- 토큰 파일은 그룹 쓰기와 다른 사용자 권한이 없어야 한다. 주소는 `https`나 `http://127.0.0.1:<포트>`만 받고 리다이렉트를 따라가지 않는다
+- 토큰이 틀리거나 만료됐거나 권한 밖이면(401, 403) 나머지를 부르지 않고 멈춘다. 종료 코드 1
+- 오래된 객체(`stale`)가 든 응답, 오류, 다른 팀의 응답이 하나라도 있으면 `수집 실패`를 모두 적고 파일을 만들지 않는다. 종료 코드 1
+- 팀 방의 스레드를 묻는 저장된 질의가 없다. 묻지 않았다고 파일과 현황판에 적는다
+
+현황판은 온톨로지 질의 응답을 모은 파일로 만든다. 이 명령은 온톨로지와 모델을 부르지 않고 게시도 하지 않는다.
 
 ```sh
 go run ./cmd/workbot status --answers status/testdata/collection.json --data-scope internal \
@@ -254,7 +267,9 @@ go test -race ./...
 - 못 함: 실제 샌드박스와 도구 프록시를 거친 에이전트 실행(ai-workkit/bot-runtime#27)
 - 못 함: 위키 검색 결과가 질문과 관련 있는지. 낱말 하나만 맞아도 결과가 나옴
 - `status/`: ontology e39bdaf의 계약 문서를 따른 합성 응답으로 `go test -race ./...`, `workbot status`, `workbot status-eval` 실행 확인([계약](docs/design/v0.3.md))
-- 못 함: 실제 온톨로지 응답으로 만든 사실. 저장된 질의의 정의(ai-workkit/ontology#28)와 질의를 부를 수집기가 없고, `/v1/query`는 `ontology-ui`만 받음
+- `status-collect`: ontology 5a5b5a8의 API와 임시 Postgres에 합성 객체를 넣고 실행해 이슈, PR, 점검이 현황판까지 나오는 것과 만료된 토큰, 권한 밖의 질의, 없는 팀, 오래된 이슈의 거부를 확인함. 토큰은 임시 키로 만듦
+- 못 함: 운영 자료로 만든 사실. 봇 정의(ai-workkit/bot-runtime의 `bots/work-bot`)에 네 질의가 없어 런타임이 이 명령의 토큰을 발급하지 않음
+- 못 함: 팀 방의 스레드. 저장된 질의가 없음
 - 못 함: 현황판 사실의 실제 재현율·정밀도와 이어받기 가능 평가. 실제 게시와 사람이 적은 라벨이 있어야 함(이슈 #19)
 - 못 함: 현황판의 게시와 평일 아침 예약. 게시 위치와 볼 수 있는 사람을 정하지 않음. 응답에는 질의한 사람이 볼 수 있는 객체가 들어 있어 게시할 곳의 사람이 모두 봐도 되는지 따로 확인해야 함
 - 못 함: `workbot status`의 실행 기록(`record.Span`). 예약 실행을 bot-runtime에 이을 때 남김
