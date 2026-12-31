@@ -144,6 +144,22 @@ go run ./cmd/workbot report --runs feedback/testdata/runs.jsonl --scores report/
 - 비율의 분모는 판정이 있는 실행이고 끼어들기 반응률만 끼어들기 전체다. 분모가 0이면 `표본 없음`으로 적는다
 - 방, 사람, 실행 id, 메시지, 링크는 보고에 싣지 않는다. 규칙 id가 `route/rules.yaml`의 id 형식이 아니면 종료 코드 2
 
+실행과 판정은 bot-record의 명령으로 Langfuse에 보낸다. 두 명령의 판은 `go.mod`에 고정돼 있다.
+
+```sh
+# 1. 실행. 인증 헤더는 OTEL_EXPORTER_OTLP_TRACES_HEADERS로 준다
+go tool botrecord-emit -endpoint http://127.0.0.1:4318/v1/traces -service work-bot -batch < runs.jsonl
+# 2. 판정. LANGFUSE_BASE_URL, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY가 필요하다
+go tool botrecord-score -runs runs.jsonl -bot work-bot < out/scores.jsonl
+```
+
+- `runs.jsonl`은 `--runs`에 주는 것과 같은 파일이다. `out/spans.jsonl`은 시각이 없어 보낼 수 없다
+- 두 명령 모두 다시 돌려도 trace와 Score가 늘지 않는다. 보내지 못한 줄이 있으면 줄 번호를 적고 종료 코드 1
+- 같은 실행의 판정이 여럿이면 늦은 것만, 같은 메시지를 다시 처리했으면 늦게 끝난 실행에 붙인다. 주간 보고와 같은 규칙이다
+- 판정의 근거(`evidence`)와 판정 시각은 Langfuse로 보내지 않는다
+- 런타임이 이미 보낸 실행은 1을 돌리지 않는다. 그 trace의 id가 무작위면 2가 `trace가 없음`으로 거부한다. 런타임이 `otelrecord.Options.StableIDs`로 보내면 2만 돌리면 된다
+- 이 저장소의 프로세스는 Langfuse 키를 받지 않는다. 키는 위 명령을 돌리는 쪽만 갖는다
+
 지식 질문과 코드 질문은 다음과 같이 재현한다. 위키 검색은 `python3`(`--python`, 기본 `/usr/bin/python3`)를 실행하고 모델은 부르지 않는다.
 
 ```sh
@@ -224,6 +240,8 @@ go test -race ./...
 - `model/`, `classify/`, `feedback/`: 고정 응답과 합성 실행 기록으로 `go test -race ./...`, `workbot replay --classifier`, `workbot label` 실행 확인
 - `recheck/`: 합성 실행 기록과 Slack 문서 형식의 합성 본문으로 `go test -race ./...`, `workbot recheck`, `workbot score` 실행 확인
 - `report/`: 합성 실행 기록과 합성 판정을 고정 보고와 바이트 단위로 비교하는 `go test -race ./...`, `workbot report` 실행 확인
+- Langfuse로 보내기: 합성 실행 기록과 `workbot label`, `workbot score`로 만든 판정을 bot-record의 가짜 Langfuse에 두 번 보내 trace 수와 Score 값, 근거가 나가지 않는 것을 확인
+- 못 함: 실제 Langfuse로 보내기. 실제 방의 실행 기록도 아직 없음
 - 못 함: 실제 한 주의 보고. 실제 방의 실행과 판정이 있어야 함(이슈 #14)
 - 못 함: 사람이 눈에 띄는 답만 판정해서 생기는 치우침. 보고는 판정 수를 함께 적을 뿐 보정하지 않음
 - 못 함: 실제 방에 목록을 게시하고 버튼과 반응을 받는 것(ai-workkit/bot-runtime#28, ai-workkit/bot-runtime#33). Slack 화면에 보이는 모양과 피부색이 붙은 반응 이름의 실제 형식
