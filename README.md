@@ -103,7 +103,7 @@ legend st plan "계획"
 | `recheck/` | 재채점 목록 구성, 버튼·반응 본문의 Score 변환. 게시는 ai-workkit/bot-runtime#28 | 있음 |
 | `report/` | 주간 집계와 보고 글 | 있음 |
 | `wiki/` | llm-wiki 검색을 답 카드 초안으로 바꿈 | 있음 |
-| `agent/` | 코드 질문 위임과 답 검사. 샌드박스 실행은 bot-runtime의 에이전트 활동이 하고 아직 잇지 않음([모자란 것](docs/design/v0.2.md#이슈를-닫는-시점)) | 있음 |
+| `agent/` | 코드 질문 위임과 답 검사. 샌드박스 실행은 bot-runtime의 에이전트 활동이 함. 처리기(`handler/workbot`)에는 이었고 봇 정의에는 아직 켜지 않음([모자란 것](docs/design/v0.2.md#이슈를-닫는-시점)) | 있음 |
 | `tools/` | 읽기 전용 도구 등록부 | `bot-runtime`으로 옮김 |
 | `card/` | 답 카드 구성. 출력 검사는 `bot-runtime` 게시기(ai-workkit/bot-runtime#28) | 있음 |
 | `bot/` | 메시지 하나의 분기, 조회, 답 카드 구성 | 있음 |
@@ -130,7 +130,7 @@ legend st plan "계획"
 ## 다른 저장소와 연결
 
 - `bot-record`: 실행마다 `record.Span`(`bot.channel_id`, `bot.thread_id`, `bot.event_id`, `bot.trigger`)을 남긴다. 대사 기대 목록은 bot-runtime의 `reconcile-expect`가 `bots/work-bot/bot.yaml`에서 만든다. 방 단위 합산 상한은 모든 봇의 `bot.trigger=interject` 기록을 집계한다
-- `bot-approval`: 쓰기가 필요한 버튼은 `record.ProposedAction`으로 넘긴다. 버튼 콜백 수신처는 이 저장소 이슈 #2에서 결정한다
+- `bot-approval`: 쓰기가 필요한 버튼은 `record.ProposedAction`으로 넘긴다. 버튼 콜백은 `bot-runtime`의 관문이 받아 `bot-approval`에 넘긴다(ai-workkit/bot-runtime#33)
 - `llm-wiki`: 지식 질문 분기의 읽기 전용 조회 대상
 - `bot-guard`: 코딩 에이전트 샌드박스와 읽기 전용 도구 프록시, 승인된 버튼 동작의 실행기
 
@@ -301,7 +301,7 @@ go test -race ./...
 - `slackevent/`, `route/`: 합성 이벤트와 가짜 `ThreadReader`로 `go test -race ./...` 확인
 - `card/`: 합성 입력과 `card/testdata`의 카드 JSON 스냅샷으로 `go test -race ./...` 확인
 - `bot/`, `runrecord/`, `cmd/workbot/`: 가짜 조회와 합성 입력 파일로 `go test -race ./...`, `workbot replay` 실행 확인
-- 못 함: 관문 → 워커 → 게시기로 이어지는 실행(ai-workkit/bot-runtime#37), 실제 이슈·위키 조회 결과로 만든 카드
+- 못 함: 실제 Slack의 멘션이 관문 → 워커 → 게시기로 이어지는 실행(ai-workkit/bot-runtime#37), 실제 이슈·위키 조회 결과로 만든 카드. 가짜 Slack과 온톨로지로 inbox부터 게시까지는 bot-runtime의 `tests/e2e`가 확인함
 - 못 함: 실제 실행의 기록 대사. bot-runtime에 정의(`bots/work-bot/bot.yaml`)와 처리기(`handler/workbot`)는 있으나, 정의가 `enabled: false`이고 처리기를 운영 워커에 등록하지 않아 아직 실행이 없음(ai-workkit/bot-runtime#37)
 - 못 함: Slack 화면에 보이는 모양과 3000자를 세는 단위. 실제 게시는 ai-workkit/bot-runtime#28, ai-workkit/bot-runtime#37에서 확인
 - 못 함: 근거가 문장 내용을 뒷받침하는지. 근거가 있는지만 봄
@@ -315,7 +315,7 @@ go test -race ./...
 - 못 함: 실제 Langfuse로 보내기. 실제 방의 실행 기록도 아직 없음
 - 못 함: 실제 한 주의 보고. 실제 방의 실행과 판정이 있어야 함(이슈 #14)
 - 못 함: 사람이 눈에 띄는 답만 판정해서 생기는 치우침. 보고는 판정 수를 함께 적을 뿐 보정하지 않음
-- 못 함: 실제 방에 목록을 게시하고 버튼과 반응을 받는 것(ai-workkit/bot-runtime#28, ai-workkit/bot-runtime#33). Slack 화면에 보이는 모양과 피부색이 붙은 반응 이름의 실제 형식
+- 못 함: 실제 방에 목록을 게시하고 버튼과 반응을 받는 것(ai-workkit/bot-runtime#28). Slack 화면에 보이는 모양과 피부색이 붙은 반응 이름의 실제 형식
 - 못 함: 사람들이 도움됨과 채택을 구분해서 누르는지. 누르지 않으면 표본이 없음
 - 못 함: 실제 분류 모델의 응답, 지연, 비용. 제공자와 모델은 ai-workkit/bot-runtime#25 뒤에 사람이 정함
 - 못 함: 모델이 적은 확신이 실제 정답률과 맞는지. 문턱 0.8은 측정값이 아님
