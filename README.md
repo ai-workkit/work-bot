@@ -302,7 +302,7 @@ go test -race ./...
 - `card/`: 합성 입력과 `card/testdata`의 카드 JSON 스냅샷으로 `go test -race ./...` 확인
 - `bot/`, `runrecord/`, `cmd/workbot/`: 가짜 조회와 합성 입력 파일로 `go test -race ./...`, `workbot replay` 실행 확인
 - 못 함: 관문 → 워커 → 게시기로 이어지는 실행(ai-workkit/bot-runtime#37), 실제 이슈·위키 조회 결과로 만든 카드
-- 못 함: 실제 실행의 기록 대사. bot-runtime의 `bots/work-bot/bot.yaml`은 등록했고 `enabled: false`라 아직 실행이 없음. ai-workkit/bot-runtime#37이 처리기를 연결한 뒤 확인
+- 못 함: 실제 실행의 기록 대사. bot-runtime에 정의(`bots/work-bot/bot.yaml`)와 처리기(`handler/workbot`)는 있으나, 정의가 `enabled: false`이고 처리기를 운영 워커에 등록하지 않아 아직 실행이 없음(ai-workkit/bot-runtime#37)
 - 못 함: Slack 화면에 보이는 모양과 3000자를 세는 단위. 실제 게시는 ai-workkit/bot-runtime#28, ai-workkit/bot-runtime#37에서 확인
 - 못 함: 근거가 문장 내용을 뒷받침하는지. 근거가 있는지만 봄
 - 못 함: 실제 스레드 조회(`conversations.replies`). `ThreadReader`는 테스트용 가짜 구현만 있음
@@ -322,7 +322,7 @@ go test -race ./...
 - 못 함: 분류 응답의 `evidence`가 글에 실제로 있는 말인지. 확인하지 않음
 - 못 함: 워커 프로세스에 모델 키 말고 다른 토큰이 없는지. bot-runtime과 bot-deploy의 설정에 달림
 - `wiki/`, `agent/`: 가짜 검색기와 가짜 실행기로 `go test -race ./...`, llm-wiki 5f191d5를 받은 `workbot replay --wiki`, `workbot replay --agent` 실행 확인
-- 못 함: 실제 샌드박스와 도구 프록시를 거친 에이전트 실행. 처리기가 bot-runtime의 에이전트 활동을 부르는 길과 도구가 돌려준 객체 목록이 없음
+- 못 함: 실제 샌드박스와 도구 프록시를 거친 에이전트 실행. bot-runtime에 처리기가 에이전트에 일을 맡기는 길(`handler.Delegate`)은 있으나 `handler/workbot`이 아직 쓰지 않고, 도구가 돌려준 객체 목록은 받지 못함
 - 못 함: 위키 검색 결과가 질문과 관련 있는지. 낱말 하나만 맞아도 결과가 나옴
 - `status/`: ontology e39bdaf의 계약 문서를 따른 합성 응답으로 `go test -race ./...`, `workbot status`, `workbot status-eval` 실행 확인([계약](docs/design/v0.3.md))
 - `status-collect`: ontology 5a5b5a8의 API와 임시 Postgres에 합성 객체를 넣고 실행해 이슈, PR, 점검이 현황판까지 나오는 것과 만료된 토큰, 권한 밖의 질의, 없는 팀, 오래된 이슈의 거부를 확인함. 토큰은 임시 키로 만듦
