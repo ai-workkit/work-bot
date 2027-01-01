@@ -322,7 +322,7 @@ go test -race ./...
 - 못 함: 분류 응답의 `evidence`가 글에 실제로 있는 말인지. 확인하지 않음
 - 못 함: 워커 프로세스에 모델 키 말고 다른 토큰이 없는지. bot-runtime과 bot-deploy의 설정에 달림
 - `wiki/`, `agent/`: 가짜 검색기와 가짜 실행기로 `go test -race ./...`, llm-wiki 5f191d5를 받은 `workbot replay --wiki`, `workbot replay --agent` 실행 확인
-- 못 함: 실제 샌드박스와 도구 프록시를 거친 에이전트 실행. bot-runtime에 처리기가 에이전트에 일을 맡기는 길(`handler.Delegate`)은 있으나 `handler/workbot`이 아직 쓰지 않고, 도구가 돌려준 객체 목록은 받지 못함
+- 못 함: 실제 샌드박스와 도구 프록시를 거친 에이전트 실행. bot-runtime에 처리기가 에이전트에 일을 맡기는 길(`handler.Delegate`)은 있으나 work-bot에는 켜지 않았고, 도구가 돌려준 객체 목록은 받지 못함
 - 못 함: 위키 검색 결과가 질문과 관련 있는지. 낱말 하나만 맞아도 결과가 나옴
 - `status/`: ontology e39bdaf의 계약 문서를 따른 합성 응답으로 `go test -race ./...`, `workbot status`, `workbot status-eval` 실행 확인([계약](docs/design/v0.3.md))
 - `status-collect`: ontology 5a5b5a8의 API와 임시 Postgres에 합성 객체를 넣고 실행해 이슈, PR, 점검이 현황판까지 나오는 것과 만료된 토큰, 권한 밖의 질의, 없는 팀, 오래된 이슈의 거부를 확인함. 토큰은 임시 키로 만듦
