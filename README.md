@@ -8,6 +8,61 @@
 
 `bot-record` 6단계(메신저 업무 봇)와 8단계(현황판)를 구현한다. 설계 원본은 `ai-workkit/bot-record`의 `areas/06-messenger/README.md`, `areas/08-status-board/README.md`.
 
+## 구조와 기술
+
+<!-- archdeck:figure -->
+<a href="README-diagrams/work-bot-tech.svg#gh-light-mode-only"><img alt="work-bot의 구조와 기술" src="README-diagrams/work-bot-tech.svg"></a><a href="README-diagrams/work-bot-tech.dark.svg#gh-dark-mode-only" style="display:none"><img alt="work-bot의 구조와 기술" src="README-diagrams/work-bot-tech.dark.svg"></a>
+
+<details><summary>dg</summary>
+
+```dg
+fig work-bot-tech "work-bot의 구조와 기술" box=row
+cols a b c d
+rows r1 r2 r3 r4
+zone wb "work-bot" kind=ours : bot classify wiki agent record report status
+node runtime "수신과 게시" "bot-runtime, Slack" icon=gateway col=a row=r2
+node bot "분기와 답 카드" "YAML 규칙, Block Kit JSON" icon=server col=b row=r2
+node classify "분류 요청과 검사" "Go, JSON Schema 형식" icon=contract col=c row=r2
+node wiki "지식 검색" "Go os/exec" icon=graph col=c row=r3
+node agent "코드 질문 맡기기" "Go 인터페이스" icon=agent col=c row=r4
+node record "실행 기록" "record.Span, JSON Lines" icon=file col=c row=r1
+node report "판정과 주간 보고" "JSON Lines, Markdown" icon=metrics col=d row=r1
+node model "분류 모델" "제공자를 정하지 않음" icon=model st=plan col=d row=r2
+node llmwiki "위키 체크아웃" "llm-wiki, Python" icon=standard col=d row=r3
+node sandbox "샌드박스 에이전트" "bot-guard" icon=key st=plan col=d row=r4
+node onto "저장된 질의" "ontology API" icon=storage col=a row=r1
+node status "현황판 파일" "net/http, html/template" icon=screen col=b row=r1
+runtime -> bot "Go 호출" k=ctrl
+bot -> classify
+bot -> wiki
+bot -> agent
+bot -> record "실행 결과"
+classify -> model "JSON"
+wiki -> llmwiki "프로세스 실행"
+agent -> sandbox "JSON"
+record -> report "파일"
+onto -> status "HTTP, JSON"
+legend line data "데이터"
+legend line ctrl "운영 전"
+legend st plan "계획"
+```
+
+</details>
+<!-- /archdeck:figure -->
+
+「운영 전」은 bot-runtime에 처리기가 있지만 운영 워커에 아직 등록하지 않은 연결이다. 모델과 샌드박스는 고정 응답 파일로만 재현한다.
+
+| 무엇 | 기술 | 쓰는 곳 |
+|---|---|---|
+| 언어 | Go. 직접 의존성은 `bot-record`와 YAML 해석기 둘 | 전체 |
+| 분기 규칙과 문턱 | YAML, 정규식 | `route/` |
+| 답 카드와 재채점 목록 | Slack Block Kit JSON | `card/`, `recheck/` |
+| 지식 검색 | llm-wiki의 Python 스크립트를 프로세스로 실행 | `wiki/` |
+| 실행 기록과 판정 | `bot-record`의 `record.Span`, JSON Lines 파일 | `runrecord/`, `feedback/` |
+| 현황판 수집 | `net/http`로 ontology의 저장된 질의 호출 | `status/` |
+| 현황판 화면 | `html/template`으로 만든 정적 HTML | `status/` |
+| 재현 도구 | Go CLI `workbot`, 고정 JSON 파일 | `cmd/workbot/` |
+
 ## 하는 일
 
 - ack, `event_id` 중복 제거, 읽기 전용 도구 등록부, 끼어들기 상한은 `bot-runtime`으로 옮겼다
@@ -247,7 +302,7 @@ go test -race ./...
 - `card/`: 합성 입력과 `card/testdata`의 카드 JSON 스냅샷으로 `go test -race ./...` 확인
 - `bot/`, `runrecord/`, `cmd/workbot/`: 가짜 조회와 합성 입력 파일로 `go test -race ./...`, `workbot replay` 실행 확인
 - 못 함: 관문 → 워커 → 게시기로 이어지는 실행(ai-workkit/bot-runtime#37), 실제 이슈·위키 조회 결과로 만든 카드
-- 못 함: 실제 실행의 기록 대사. bot-runtime의 `bots/work-bot/bot.yaml`은 등록했고 `enabled: false`라 아직 실행이 없음. ai-workkit/bot-runtime#37이 처리기를 연결한 뒤 확인
+- 못 함: 실제 실행의 기록 대사. bot-runtime에 정의(`bots/work-bot/bot.yaml`)와 처리기(`handler/workbot`)는 있으나, 정의가 `enabled: false`이고 처리기를 운영 워커에 등록하지 않아 아직 실행이 없음(ai-workkit/bot-runtime#37)
 - 못 함: Slack 화면에 보이는 모양과 3000자를 세는 단위. 실제 게시는 ai-workkit/bot-runtime#28, ai-workkit/bot-runtime#37에서 확인
 - 못 함: 근거가 문장 내용을 뒷받침하는지. 근거가 있는지만 봄
 - 못 함: 실제 스레드 조회(`conversations.replies`). `ThreadReader`는 테스트용 가짜 구현만 있음
@@ -267,7 +322,7 @@ go test -race ./...
 - 못 함: 분류 응답의 `evidence`가 글에 실제로 있는 말인지. 확인하지 않음
 - 못 함: 워커 프로세스에 모델 키 말고 다른 토큰이 없는지. bot-runtime과 bot-deploy의 설정에 달림
 - `wiki/`, `agent/`: 가짜 검색기와 가짜 실행기로 `go test -race ./...`, llm-wiki 5f191d5를 받은 `workbot replay --wiki`, `workbot replay --agent` 실행 확인
-- 못 함: 실제 샌드박스와 도구 프록시를 거친 에이전트 실행. 처리기가 bot-runtime의 에이전트 활동을 부르는 길과 도구가 돌려준 객체 목록이 없음
+- 못 함: 실제 샌드박스와 도구 프록시를 거친 에이전트 실행. bot-runtime에 처리기가 에이전트에 일을 맡기는 길(`handler.Delegate`)은 있으나 work-bot에는 켜지 않았고, 도구가 돌려준 객체 목록은 받지 못함
 - 못 함: 위키 검색 결과가 질문과 관련 있는지. 낱말 하나만 맞아도 결과가 나옴
 - `status/`: ontology e39bdaf의 계약 문서를 따른 합성 응답으로 `go test -race ./...`, `workbot status`, `workbot status-eval` 실행 확인([계약](docs/design/v0.3.md))
 - `status-collect`: ontology 5a5b5a8의 API와 임시 Postgres에 합성 객체를 넣고 실행해 이슈, PR, 점검이 현황판까지 나오는 것과 만료된 토큰, 권한 밖의 질의, 없는 팀, 오래된 이슈의 거부를 확인함. 토큰은 임시 키로 만듦
